@@ -1,0 +1,121 @@
+[
+    {
+        "source_name": "Open Agriculture Sample Dataset",
+        "source_type": "json",
+        "source_url": "https://example.org/open-agri/grape-leaf-spot",
+        "language": "en",
+        "license_info": "Open data for research use",
+        "crop": "grape",
+        "disease": "leaf spot",
+        "title": "Grape Leaf Spot",
+        "content": "Grape leaf spot is a common foliar disease that causes brown to dark brown circular or irregular lesions on leaves. In severe cases, lesions may merge, and surrounding leaf tissue may turn yellow. The disease is often associated with fungal infection under humid conditions. Management includes removing infected leaves, improving airflow, reducing leaf wetness duration, and applying fungicides when necessary.",
+        "metadata": {
+            "pathogen_type": "fungal",
+            "region": "general",
+            "climate_tags": [
+                "humid",
+                "warm"
+            ],
+            "symptom_keywords": [
+                "brown spots",
+                "yellowing",
+                "necrosis"
+            ]
+        }
+    },
+    {
+        "source_name": "Open Agriculture Sample Dataset",
+        "source_type": "json",
+        "source_url": "https://example.org/open-agri/tomato-late-blight",
+        "language": "en",
+        "license_info": "Open data for research use",
+        "crop": "tomato",
+        "disease": "late blight",
+        "title": "Tomato Late Blight",
+        "content": "Tomato late blight typically produces water-soaked lesions that rapidly enlarge into dark brown or black necrotic areas. Under cool and wet conditions, white fungal growth may appear on the undersides of leaves. Disease management includes sanitation, reducing leaf wetness, and timely fungicide use.",
+        "metadata": {
+            "pathogen_type": "oomycete",
+            "region": "general",
+            "climate_tags": [
+                "cool",
+                "wet"
+            ],
+            "symptom_keywords": [
+                "water-soaked lesions",
+                "dark necrosis",
+                "white growth"
+            ]
+        }
+    },
+    {
+        "source_name": "Open Agriculture Sample Dataset",
+        "source_type": "json",
+        "source_url": "https://example.org/open-agri/cucumber-powdery-mildew",
+        "language": "en",
+        "license_info": "Open data for research use",
+        "crop": "cucumber",
+        "disease": "powdery mildew",
+        "title": "Cucumber Powdery Mildew",
+        "content": "Powdery mildew on cucumber usually appears as white powdery patches on leaf surfaces. It can reduce photosynthesis and cause leaf decline. It often develops in dense canopies with poor airflow. Management includes improving ventilation, avoiding excessive nitrogen, and applying appropriate fungicides if needed.",
+        "metadata": {
+            "pathogen_type": "fungal",
+            "region": "general",
+            "climate_tags": [
+                "dry",
+                "moderate"
+            ],
+            "symptom_keywords": [
+                "white powder",
+                "leaf decline",
+                "reduced photosynthesis"
+            ]
+        }
+    },
+    {
+        "source_name": "Open Agriculture Sample Dataset",
+        "source_type": "json",
+        "source_url": "https://example.org/open-agri/rice-bacterial-leaf-blight",
+        "language": "en",
+        "license_info": "Open data for research use",
+        "crop": "rice",
+        "disease": "bacterial leaf blight",
+        "title": "Rice Bacterial Leaf Blight",
+        "content": "Rice bacterial leaf blight causes yellow to straw-colored lesions that begin at leaf tips or margins and expand downward. In humid environments, symptoms may progress rapidly. Management includes resistant varieties, balanced fertilization, and field sanitation.",
+        "metadata": {
+            "pathogen_type": "bacterial",
+            "region": "general",
+            "climate_tags": [
+                "humid"
+            ],
+            "symptom_keywords": [
+                "yellow lesions",
+                "leaf margin blight",
+                "tip dieback"
+            ]
+        }
+    },
+    {
+        "source_name": "Open Agriculture Sample Dataset",
+        "source_type": "json",
+        "source_url": "https://example.org/open-agri/grape-downy-mildew",
+        "language": "en",
+        "license_info": "Open data for research use",
+        "crop": "grape",
+        "disease": "downy mildew",
+        "title": "Grape Downy Mildew",
+        "content": "Downy mildew in grape often starts as yellowish oil spots on upper leaf surfaces, followed by white downy growth on the underside under humid conditions. Severe infection may lead to necrosis and defoliation. Management includes canopy ventilation, sanitation, and fungicide application when appropriate.",
+        "metadata": {
+            "pathogen_type": "oomycete",
+            "region": "general",
+            "climate_tags": [
+                "humid",
+                "wet"
+            ],
+            "symptom_keywords": [
+                "oil spots",
+                "white downy growth",
+                "defoliation"
+            ]
+        }
+    }
+]

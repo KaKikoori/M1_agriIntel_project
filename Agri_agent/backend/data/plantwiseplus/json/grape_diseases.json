@@ -1,0 +1,174 @@
+[
+    {
+        "source_name": "PlantwisePlus Knowledge Bank",
+        "source_type": "manual_json",
+        "source_url": "https://plantwiseplusknowledgebank.org/doi/full/10.1079/pwkb.20167800001",
+        "language": "en",
+        "crop": "grape",
+        "disease": "downy mildew",
+        "title": "Grape Downy Mildew",
+        "symptoms": "Yellowish oil spots appear on the upper surface of leaves, followed by white downy fungal growth on the underside. Severe infections can cause leaf necrosis and defoliation.",
+        "causes_or_pathogen": "Oomycete pathogen (Plasmopara viticola)",
+        "favorable_conditions": "Warm, humid conditions with frequent rainfall and leaf wetness.",
+        "management": "Improve canopy ventilation, remove infected leaves, avoid overhead irrigation, and apply appropriate fungicides when necessary.",
+        "body_text": "Downy mildew is a major disease affecting grape production. It typically appears as yellowish spots on the upper surface of leaves and white downy growth underneath. The disease thrives in humid conditions and can lead to severe yield loss if not managed properly.",
+        "metadata": {
+            "content_type": "factsheet"
+        }
+    },
+    {
+        "source_name": "PlantwisePlus Knowledge Bank",
+        "source_type": "manual_json",
+        "source_url": "https://plantwiseplusknowledgebank.org/doi/full/10.1079/pwkb.20167800002",
+        "language": "en",
+        "crop": "grape",
+        "disease": "powdery mildew",
+        "title": "Grape Powdery Mildew",
+        "symptoms": "White powdery fungal growth on leaves, shoots, and berries. Leaves may curl and show chlorotic patches.",
+        "causes_or_pathogen": "Fungal pathogen (Erysiphe necator)",
+        "favorable_conditions": "Warm and dry climates with moderate humidity.",
+        "management": "Prune vines to improve airflow, remove infected parts, and apply sulfur or fungicide treatments.",
+        "body_text": "Powdery mildew is a common fungal disease of grapevines. It is characterized by white powdery growth on plant surfaces and can reduce fruit quality and yield. Early management is important to prevent spread.",
+        "metadata": {
+            "content_type": "factsheet"
+        }
+    },
+    {
+        "source_name": "PlantwisePlus Knowledge Bank",
+        "source_type": "manual_json",
+        "source_url": "https://plantwiseplusknowledgebank.org/doi/full/10.1079/pwkb.20167800003",
+        "language": "en",
+        "crop": "grape",
+        "disease": "black rot",
+        "title": "Grape Black Rot",
+        "symptoms": "Brown circular lesions on leaves with dark borders, black shriveled fruit (mummies), and small black fruiting bodies.",
+        "causes_or_pathogen": "Fungal pathogen (Guignardia bidwellii)",
+        "favorable_conditions": "Warm, wet weather with high humidity.",
+        "management": "Remove infected plant debris, prune for airflow, and apply fungicide sprays during the growing season.",
+        "body_text": "Black rot is a serious fungal disease affecting grapes. It causes lesions on leaves and fruit, leading to mummified berries. The disease spreads rapidly under warm and wet conditions.",
+        "metadata": {
+            "content_type": "factsheet"
+        }
+    },
+    [
+        {
+            "source_name": "PlantwisePlus Knowledge Bank",
+            "source_type": "manual_json",
+            "source_url": "https://plantwiseplusknowledgebank.org/doi/10.1079/pwkb.20237800001",
+            "language": "en",
+            "crop": "grape",
+            "disease": "black rot",
+            "title": "Grape Black Rot",
+            "symptoms": "Small brown circular lesions on leaves that enlarge and develop black margins. Fruits develop black, shriveled rot.",
+            "causes_or_pathogen": "Fungus Guignardia bidwellii.",
+            "favorable_conditions": "Warm and humid weather, especially during early growing season.",
+            "management": "Remove infected plant material, improve air circulation, apply fungicides when necessary.",
+            "body_text": "Black rot is a serious fungal disease affecting grape leaves and fruit, causing yield loss if not controlled.",
+            "metadata": {
+                "content_type": "factsheet"
+            }
+        },
+        {
+            "source_name": "PlantwisePlus Knowledge Bank",
+            "source_type": "manual_json",
+            "source_url": "https://plantwiseplusknowledgebank.org/doi/10.1079/pwkb.20237800002",
+            "language": "en",
+            "crop": "grape",
+            "disease": "powdery mildew",
+            "title": "Grape Powdery Mildew",
+            "symptoms": "White powdery growth on leaf surfaces, leading to leaf distortion and reduced photosynthesis.",
+            "causes_or_pathogen": "Fungus Erysiphe necator.",
+            "favorable_conditions": "Moderate temperatures and high humidity without free water.",
+            "management": "Use resistant varieties, apply sulfur or systemic fungicides, ensure proper canopy management.",
+            "body_text": "Powdery mildew is a widespread disease that affects grapevine leaves, shoots, and fruit.",
+            "metadata": {
+                "content_type": "factsheet"
+            }
+        },
+        {
+            "source_name": "PlantwisePlus Knowledge Bank",
+            "source_type": "manual_json",
+            "source_url": "https://plantwiseplusknowledgebank.org/doi/10.1079/pwkb.20237800003",
+            "language": "en",
+            "crop": "grape",
+            "disease": "anthracnose",
+            "title": "Grape Anthracnose",
+            "symptoms": "Dark sunken lesions with gray centers on leaves and stems, often called bird's-eye spots.",
+            "causes_or_pathogen": "Fungus Elsinoe ampelina.",
+            "favorable_conditions": "Cool and wet weather during early growth stages.",
+            "management": "Prune infected shoots, apply fungicides, and improve vineyard sanitation.",
+            "body_text": "Anthracnose causes significant damage to young tissues and reduces vine vigor.",
+            "metadata": {
+                "content_type": "factsheet"
+            }
+        },
+        {
+            "source_name": "PlantwisePlus Knowledge Bank",
+            "source_type": "manual_json",
+            "source_url": "https://plantwiseplusknowledgebank.org/doi/10.1079/pwkb.20237800004",
+            "language": "en",
+            "crop": "grape",
+            "disease": "botrytis bunch rot",
+            "title": "Grape Botrytis Bunch Rot",
+            "symptoms": "Gray mold on berries, leading to fruit decay and collapse.",
+            "causes_or_pathogen": "Fungus Botrytis cinerea.",
+            "favorable_conditions": "Cool, humid conditions, especially near harvest.",
+            "management": "Improve air circulation, reduce canopy density, apply fungicides.",
+            "body_text": "Botrytis bunch rot is a major post-flowering disease affecting grape clusters.",
+            "metadata": {
+                "content_type": "factsheet"
+            }
+        },
+        {
+            "source_name": "PlantwisePlus Knowledge Bank",
+            "source_type": "manual_json",
+            "source_url": "https://plantwiseplusknowledgebank.org/doi/10.1079/pwkb.20237800005",
+            "language": "en",
+            "crop": "grape",
+            "disease": "phomopsis cane and leaf spot",
+            "title": "Phomopsis Cane and Leaf Spot",
+            "symptoms": "Small black spots on leaves and elongated lesions on canes.",
+            "causes_or_pathogen": "Fungus Phomopsis viticola.",
+            "favorable_conditions": "Wet conditions in early season.",
+            "management": "Prune infected canes and apply protective fungicides.",
+            "body_text": "This disease weakens canes and reduces fruit quality.",
+            "metadata": {
+                "content_type": "factsheet"
+            }
+        },
+        {
+            "source_name": "PlantwisePlus Knowledge Bank",
+            "source_type": "manual_json",
+            "source_url": "https://plantwiseplusknowledgebank.org/doi/10.1079/pwkb.20237800006",
+            "language": "en",
+            "crop": "grape",
+            "disease": "esca",
+            "title": "Grape Esca Disease",
+            "symptoms": "Interveinal yellowing and necrosis on leaves, with tiger-stripe patterns.",
+            "causes_or_pathogen": "Complex of wood-inhabiting fungi.",
+            "favorable_conditions": "Chronic infection over multiple seasons.",
+            "management": "Remove infected vines, avoid pruning wounds, improve vineyard hygiene.",
+            "body_text": "Esca is a complex disease that affects the vascular system of grapevines.",
+            "metadata": {
+                "content_type": "factsheet"
+            }
+        },
+        {
+            "source_name": "PlantwisePlus Knowledge Bank",
+            "source_type": "manual_json",
+            "source_url": "https://plantwiseplusknowledgebank.org/doi/10.1079/pwkb.20237800007",
+            "language": "en",
+            "crop": "grape",
+            "disease": "rust",
+            "title": "Grape Rust",
+            "symptoms": "Yellow spots on upper leaf surface with orange pustules underneath.",
+            "causes_or_pathogen": "Fungus Phakopsora euvitis.",
+            "favorable_conditions": "Warm and humid climates.",
+            "management": "Use resistant varieties and apply fungicides when needed.",
+            "body_text": "Rust disease can cause premature leaf drop and reduce plant vigor.",
+            "metadata": {
+                "content_type": "factsheet"
+            }
+        }
+    ]
+]
