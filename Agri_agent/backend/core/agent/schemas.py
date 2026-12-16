@@ -150,6 +150,16 @@ class AgentTrace(BaseModel):
 class FinalAnswerDraft(BaseModel):
     """Lightweight planner-stage answer used to reduce structured-output burden."""
 
+    is_plant: bool = Field(
+        default=True,
+        description="False when the uploaded images do not show a real plant or plant part.",
+    )
+    plant_confidence: float = Field(
+        default=1.0,
+        ge=0.0,
+        le=1.0,
+        description="Model confidence (0 to 1) that the images show a real plant.",
+    )
     plant_species: str = "Unknown"
     disease: str = "Unknown"
     confidence: str = "N/A"
@@ -161,6 +171,8 @@ class FinalAnswerDraft(BaseModel):
         """Upgrade a compact planner answer into the full final diagnosis schema."""
 
         return FinalDiagnosis(
+            is_plant=self.is_plant,
+            plant_confidence=self.plant_confidence,
             plant_species=self.plant_species,
             disease=self.disease,
             confidence=self.confidence,
@@ -176,6 +188,16 @@ class FinalDiagnosis(BaseModel):
 
     model_config = ConfigDict(use_enum_values=True)
 
+    is_plant: bool = Field(
+        default=True,
+        description="False when the uploaded images do not show a real plant or plant part.",
+    )
+    plant_confidence: float = Field(
+        default=1.0,
+        ge=0.0,
+        le=1.0,
+        description="Model confidence (0 to 1) that the images show a real plant.",
+    )
     plant_species: str = "Unknown"
     disease: str = "Unknown"
     disease_name: Optional[str] = None

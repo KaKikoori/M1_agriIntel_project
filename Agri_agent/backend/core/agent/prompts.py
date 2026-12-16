@@ -45,6 +45,8 @@ PLANNER_FINAL_ANSWER_EXAMPLE = r"""
   "public_rationale": "The visible symptoms and retrieved references are sufficient for a grounded diagnosis.",
   "tool_call": null,
   "final_answer": {
+    "is_plant": true,
+    "plant_confidence": 0.97,
     "plant_species": "Grape",
     "disease": "Leaf spot",
     "confidence": "Medium",
@@ -53,6 +55,17 @@ PLANNER_FINAL_ANSWER_EXAMPLE = r"""
     "uncertainty_notes": "The diagnosis is still limited by image angle and the lack of underside leaf details."
   }
 }
+""".strip()
+
+
+PLANT_GATE_INSTRUCTION = """
+Plant validation gate (always apply first):
+- Set `is_plant` to false if the images do not show a real plant or plant part
+  (for example furniture, people, animals, screenshots, or drawings).
+- Set `plant_confidence` to a number between 0 and 1 for how confident you are that
+  the images show a real plant.
+- When `is_plant` is false, do not invent a species or disease: keep the report short
+  and explain that a plant image is required.
 """.strip()
 
 
@@ -72,6 +85,8 @@ and do not invent weather, treatment validation, or web references that were not
 Return only structured JSON in {target_language}. Keep claims cautious when the images are ambiguous.
 Populate both legacy fields (`analysis`, `action`) and evaluation fields (`reasoning_summary`,
 `evidence`, `uncertainty_notes`, `recommended_actions`, `disclaimers`).
+
+{PLANT_GATE_INSTRUCTION}
 """
 
     user_prompt = f"""
@@ -102,6 +117,8 @@ This run is the pipeline baseline: the backend injects a fixed weather summary b
 
 Use only the provided images, notes, and weather summary. Do not simulate additional retrieval.
 Return only structured JSON in {target_language}. Mention uncertainty when the evidence is incomplete.
+
+{PLANT_GATE_INSTRUCTION}
 """
 
     user_prompt = f"""
@@ -168,6 +185,9 @@ Final answer quality bar:
 - If a tool observation contains a `knowledge_evidence_block`, treat that block as the primary compressed external evidence digest for the final report.
 - When KB evidence is available, do not omit the external knowledge evidence section, and mention at least one retrieved source name or title in `analysis` or `source_grounding_summary`.
 - Management recommendations should visibly absorb retrieved management guidance rather than repeating generic advice.
+
+{PLANT_GATE_INSTRUCTION}
+- If the images are clearly not a plant, return the final answer immediately without calling tools.
 
 {tool_instruction}
 
@@ -283,7 +303,7 @@ def _build_planner_turn_requirements() -> str:
 7. If `decision_type == "tool_call"`, then `tool_call` must be present and `final_answer` must be null.
 8. If `decision_type == "final_answer"`, then `final_answer` must be present and `tool_call` must be null.
 9. Exactly one branch must be populated.
-10. In planner mode, `final_answer` must be a compact draft containing only `plant_species`, `disease`, `confidence`, `analysis`, `action`, and `uncertainty_notes`.
+10. In planner mode, `final_answer` must be a compact draft containing only `is_plant`, `plant_confidence`, `plant_species`, `disease`, `confidence`, `analysis`, `action`, and `uncertainty_notes`.
 11. Do not include heavier final-only fields such as `evidence`, `recommended_actions`, `external_sources_used`, `disclaimers`, or `tool_trace_summary` in the planner-stage draft.
 12. Keep JSON keys exactly as defined by the schema in English. Only user-facing string values should be localized.
 13. Keep public rationales short and interpretable.
@@ -304,7 +324,7 @@ def _build_final_answer_turn_requirements() -> str:
 6. Do not include any explanation text before or after the JSON object.
 7. Do not return planner wrapper fields such as `decision_type`, `tool_call`, or `final_answer`.
 8. Keep JSON keys exactly as defined by the schema in English. Only user-facing string values should be localized.
-9. The final answer must preserve the legacy frontend fields `plant_species`, `disease`, `confidence`, `analysis`, and `action`.
+9. The final answer must include `is_plant` and `plant_confidence`, and preserve the legacy frontend fields `plant_species`, `disease`, `confidence`, `analysis`, and `action`.
 10. Include explicit uncertainty notes when evidence is weak or tools fail.
 11. Write `analysis` like a formal agricultural diagnosis report, not a one-line label.
 12. When agriculture knowledge-base results are available, explicitly combine image evidence with external knowledge evidence and let the retrieved knowledge influence suspected disease selection, differential diagnosis, favorable-condition analysis, and management recommendations.

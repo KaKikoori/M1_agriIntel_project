@@ -37,6 +37,52 @@ _INSTRUCTION_PATTERNS = (
 )
 
 
+_LEGACY_REJECTION_MARKERS = ("无法识别", "无法诊断")
+
+
+def get_plant_confidence_threshold() -> float:
+    """Minimum plant_confidence required before a diagnosis is persisted."""
+
+    try:
+        return float(os.getenv("PLANT_CONFIDENCE_THRESHOLD", "0.5"))
+    except ValueError:
+        return 0.5
+
+
+def should_reject_as_non_plant(payload: dict, *, threshold: float | None = None) -> bool:
+    """Decide from structured fields whether the upload is not a usable plant image.
+
+    The primary signal is the model's `is_plant` flag and `plant_confidence` score.
+    The old free-text markers are kept only as a fallback for older model outputs.
+    """
+
+    if threshold is None:
+        threshold = get_plant_confidence_threshold()
+
+    if payload.get("is_plant") is False:
+        return True
+
+    plant_confidence = payload.get("plant_confidence")
+    if isinstance(plant_confidence, (int, float)) and plant_confidence < threshold:
+        return True
+
+    species = str(payload.get("plant_species", ""))
+    disease = str(payload.get("disease", ""))
+    return any(marker in species or marker in disease for marker in _LEGACY_REJECTION_MARKERS)
+
+
+def remove_uploaded_files(paths: list[str]) -> None:
+    """Delete saved uploads that will not be linked to a stored diagnosis."""
+
+    for path in paths:
+        full_path = path.lstrip("/")
+        try:
+            if os.path.exists(full_path):
+                os.remove(full_path)
+        except OSError as exc:
+            print(f"Failed to remove rejected upload {full_path}: {exc}")
+
+
 @lru_cache(maxsize=1)
 def get_orchestrator() -> DiagnosisOrchestrator:
     return DiagnosisOrchestrator()
@@ -166,15 +212,11 @@ async def diagnose_plant(
         final_diagnosis = result.final_diagnosis
         response_payload = final_diagnosis.model_dump(mode="json")
 
-        confidence_str = str(response_payload.get("confidence", ""))
-        unrecognized_marker = "无法识别"
-        unable_diagnose_marker = "无法诊断"
-        if (
-            "0%" in confidence_str
-            or unrecognized_marker in response_payload.get("plant_species", "")
-            or unable_diagnose_marker in response_payload.get("disease", "")
-        ):
-            print("⚠️ Invalid/non-plant diagnosis detected; skipped database write.")
+        if should_reject_as_non_plant(response_payload):
+            # Zero-trust gate: non-plant uploads never reach the database or stay on disk.
+            print("⚠️ Non-plant image detected; skipped database write and removed uploads.")
+            remove_uploaded_files(permanent_paths)
+            response_payload["rejected_as_non_plant"] = True
             return response_payload
 
         weather_context = result.weather_context or "No geolocation provided."

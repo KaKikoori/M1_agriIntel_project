@@ -82,7 +82,7 @@ class PromptBuilderTests(unittest.TestCase):
         self.assertIn("Return exactly one JSON object and nothing else. Do not output markdown, code fences, or explanation text outside the JSON object.", user_prompt)
         self.assertIn("Always include both `tool_call` and `final_answer`.", user_prompt)
         self.assertIn("Exactly one branch must be populated.", user_prompt)
-        self.assertIn("`final_answer` must be a compact draft containing only `plant_species`, `disease`, `confidence`, `analysis`, `action`, and `uncertainty_notes`.", user_prompt)
+        self.assertIn("`final_answer` must be a compact draft containing only `is_plant`, `plant_confidence`, `plant_species`, `disease`, `confidence`, `analysis`, `action`, and `uncertainty_notes`.", user_prompt)
         self.assertIn("Keep JSON keys exactly as defined by the schema in English. Only user-facing string values should be localized.", user_prompt)
         self.assertIn("must integrate both image evidence and external knowledge evidence", user_prompt)
         self.assertIn("shape the diagnosis rather than merely add a short explanation", user_prompt)
