@@ -29,6 +29,32 @@ from evaluation.metrics import SampleResult, format_markdown_table, label_matche
 
 ALL_MODES = ("single_shot", "pipeline", "agent")
 
+# Agent runs that ended in one of these states returned a placeholder answer
+# (or skipped the planner), so they are counted as errors and retried.
+AGENT_FAILURE_STOPS = {
+    "planner_call_failed",
+    "final_answer_generation_failed",
+    "malformed_planner_decision",
+}
+RATE_LIMIT_MARKERS = ("429", "RESOURCE_EXHAUSTED", "rate limit", "quota")
+DAILY_QUOTA_MARKERS = ("PerDay", "per day", "per_day", "daily")
+
+
+class DailyQuotaExhausted(RuntimeError):
+    """Raised to stop the run when the API daily quota is used up."""
+
+
+def classify_error(error: str) -> str:
+    if not error:
+        return ""
+    if any(marker in error for marker in RATE_LIMIT_MARKERS):
+        if any(marker.lower() in error.lower() for marker in DAILY_QUOTA_MARKERS):
+            return "daily_quota"
+        return "rate_limit"
+    if error.startswith("agent_failed"):
+        return "agent_failed"
+    return "other"
+
 
 @dataclass
 class Sample:
@@ -70,7 +96,12 @@ def load_existing_results(path: Path) -> list[SampleResult]:
     results = []
     for line in path.read_text(encoding="utf-8").splitlines():
         if line.strip():
-            results.append(SampleResult.from_dict(json.loads(line)))
+            row = SampleResult.from_dict(json.loads(line))
+            if row.stop_condition in AGENT_FAILURE_STOPS and not row.error:
+                # Rows saved before failed agent runs were detected.
+                row.error = f"agent_failed:{row.stop_condition}: recorded before error details were saved"
+                row.correct = False
+            results.append(row)
     return results
 
 
@@ -119,7 +150,24 @@ async def evaluate_sample(
     result.failed_tool_calls = trace.failed_calls_count
     result.model_turns = trace.model_turns
     result.stop_condition = trace.stop_condition
+    if trace.stop_condition in AGENT_FAILURE_STOPS:
+        # The planner catches model errors and returns a placeholder diagnosis.
+        # Surface the underlying error instead of scoring the placeholder.
+        result.error = f"agent_failed:{trace.stop_condition}: {_first_step_error(trace)}"[:500]
+        result.correct = False
     return result
+
+
+def _first_step_error(trace: Any) -> str:
+    for step in getattr(trace, "steps", []):
+        tool_result = getattr(step, "tool_result", None)
+        if tool_result is not None and getattr(tool_result, "error", None):
+            return str(tool_result.error)
+    return "no error text recorded"
+
+
+def is_failed(row: SampleResult) -> bool:
+    return bool(row.error) or row.stop_condition in AGENT_FAILURE_STOPS
 
 
 async def run_evaluation(
@@ -128,42 +176,135 @@ async def run_evaluation(
     out_dir: Path,
     *,
     orchestrator_factory: Callable[[], Any],
-    concurrency: int = 2,
+    concurrency: int = 1,
     give_crop_name: bool = False,
+    min_interval_seconds: float = 0.0,
+    rate_limit_retries: int = 3,
+    rate_limit_wait_seconds: float = 60.0,
+    report_only: bool = False,
+    sleep: Callable[[float], Any] = asyncio.sleep,
 ) -> list[SampleResult]:
     out_dir.mkdir(parents=True, exist_ok=True)
     results_path = out_dir / "results.jsonl"
-    results = load_existing_results(results_path)
-    done = {(row.sample_id, row.mode) for row in results if not row.error}
-    # Retry earlier failures instead of keeping them.
-    results = [row for row in results if not row.error]
+    previous = load_existing_results(results_path)
 
-    pending = [(sample, mode) for mode in modes for sample in samples if (sample.sample_id, mode) not in done]
-    if pending:
-        orchestrator = orchestrator_factory()
-        semaphore = asyncio.Semaphore(max(1, concurrency))
-        lock = asyncio.Lock()
-
-        async def worker(sample: Sample, mode: str) -> None:
-            async with semaphore:
-                row = await evaluate_sample(orchestrator, sample, mode, give_crop_name=give_crop_name)
-            async with lock:
-                results.append(row)
-                _rewrite_results(results_path, results)
-                status = "ok" if not row.error else "error"
-                print(f"[{len(results)}/{len(samples) * len(modes)}] {mode:<11} {sample.sample_id} {status}")
-
-        await asyncio.gather(*(worker(sample, mode) for sample, mode in pending))
+    if report_only:
+        results = previous
+    else:
+        # Keep successful rows; failed rows (including swallowed agent failures) are retried.
+        results = [row for row in previous if not is_failed(row)]
+        done = {(row.sample_id, row.mode) for row in results}
+        # Interleave modes per sample so a quota running out hurts every mode equally.
+        pending = [
+            (sample, mode) for sample in samples for mode in modes if (sample.sample_id, mode) not in done
+        ]
+        failed_previous = {(row.sample_id, row.mode): row for row in previous if is_failed(row)}
+        if pending:
+            try:
+                await _run_pending(
+                    pending,
+                    results,
+                    failed_previous,
+                    results_path,
+                    total=len(samples) * len(modes),
+                    orchestrator=orchestrator_factory(),
+                    concurrency=concurrency,
+                    give_crop_name=give_crop_name,
+                    min_interval_seconds=min_interval_seconds,
+                    rate_limit_retries=rate_limit_retries,
+                    rate_limit_wait_seconds=rate_limit_wait_seconds,
+                    sleep=sleep,
+                )
+            except DailyQuotaExhausted as exc:
+                print(f"\nStopped: {exc}")
+                print("Progress is saved. Run the same command again after the quota resets.\n")
 
     label_aliases = _collect_label_aliases(samples)
-    summaries = summarize([row for row in results if row.mode in modes], label_aliases)
+    selected = [row for row in results if row.mode in modes]
+    summaries = summarize(selected, label_aliases)
     table = format_markdown_table(summaries)
-    (out_dir / "summary.md").write_text(table + "\n", encoding="utf-8")
+    error_table = format_error_table(selected)
+    (out_dir / "summary.md").write_text(table + "\n\n" + error_table + "\n", encoding="utf-8")
     (out_dir / "summary.json").write_text(
         json.dumps([asdict(item) for item in summaries], indent=2, ensure_ascii=False), encoding="utf-8"
     )
     print(table)
+    print()
+    print(error_table)
     return results
+
+
+async def _run_pending(
+    pending: list[tuple[Sample, str]],
+    results: list[SampleResult],
+    failed_previous: dict[tuple[str, str], SampleResult],
+    results_path: Path,
+    *,
+    total: int,
+    orchestrator: Any,
+    concurrency: int,
+    give_crop_name: bool,
+    min_interval_seconds: float,
+    rate_limit_retries: int,
+    rate_limit_wait_seconds: float,
+    sleep: Callable[[float], Any],
+) -> None:
+    semaphore = asyncio.Semaphore(max(1, concurrency))
+    lock = asyncio.Lock()
+    pacing = asyncio.Lock()
+    stop = asyncio.Event()
+    last_start = [0.0]
+
+    async def paced_call(sample: Sample, mode: str) -> SampleResult:
+        async with pacing:
+            wait = min_interval_seconds - (time.monotonic() - last_start[0])
+            if wait > 0:
+                await sleep(wait)
+            last_start[0] = time.monotonic()
+        return await evaluate_sample(orchestrator, sample, mode, give_crop_name=give_crop_name)
+
+    async def worker(sample: Sample, mode: str) -> None:
+        async with semaphore:
+            if stop.is_set():
+                return
+            row = await paced_call(sample, mode)
+            attempt = 0
+            while classify_error(row.error) == "rate_limit" and attempt < rate_limit_retries:
+                attempt += 1
+                delay = rate_limit_wait_seconds * attempt
+                print(f"  rate limited on {mode} {sample.sample_id}; waiting {delay:.0f}s (retry {attempt})")
+                await sleep(delay)
+                row = await paced_call(sample, mode)
+            if classify_error(row.error) == "daily_quota":
+                stop.set()
+        async with lock:
+            results.append(row)
+            failed_previous.pop((row.sample_id, row.mode), None)
+            _rewrite_results(results_path, results + list(failed_previous.values()))
+            status = "ok" if not row.error else f"error ({classify_error(row.error)})"
+            print(f"[{len(results)}/{total}] {mode:<11} {sample.sample_id} {status}")
+
+    await asyncio.gather(*(worker(sample, mode) for sample, mode in pending))
+    _rewrite_results(results_path, results + list(failed_previous.values()))
+    if stop.is_set():
+        raise DailyQuotaExhausted("the API daily quota is used up")
+
+
+def format_error_table(results: list[SampleResult]) -> str:
+    counts: dict[tuple[str, str], int] = {}
+    examples: dict[tuple[str, str], str] = {}
+    for row in results:
+        if not row.error:
+            continue
+        key = (row.mode, classify_error(row.error))
+        counts[key] = counts.get(key, 0) + 1
+        examples.setdefault(key, row.error.replace("|", "/").replace("\n", " ")[:160])
+    if not counts:
+        return "No errors."
+    lines = ["| Mode | Error type | Count | Example |", "|---|---|---|---|"]
+    for (mode, kind), count in sorted(counts.items()):
+        lines.append(f"| {mode} | {kind} | {count} | {examples[(mode, kind)]} |")
+    return "\n".join(lines)
 
 
 def _rewrite_results(path: Path, results: list[SampleResult]) -> None:
@@ -200,7 +341,20 @@ def main() -> None:
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--modes", default=",".join(ALL_MODES), help="Comma-separated subset of modes")
     parser.add_argument("--limit", type=int, default=None, help="Only use the first N samples")
-    parser.add_argument("--concurrency", type=int, default=2, help="Parallel model calls (watch API rate limits)")
+    parser.add_argument("--concurrency", type=int, default=1, help="Parallel diagnoses (keep 1 on the free tier)")
+    parser.add_argument(
+        "--min-interval",
+        type=float,
+        default=8.0,
+        help="Seconds between starting two diagnoses (agent mode makes several model calls each)",
+    )
+    parser.add_argument("--rate-limit-retries", type=int, default=3)
+    parser.add_argument("--rate-limit-wait", type=float, default=60.0, help="Seconds to wait after a 429")
+    parser.add_argument(
+        "--report-only",
+        action="store_true",
+        help="Do not call the API; rebuild summary.md from results.jsonl",
+    )
     parser.add_argument(
         "--give-crop-name",
         action="store_true",
@@ -225,6 +379,10 @@ def main() -> None:
             orchestrator_factory=_default_orchestrator_factory,
             concurrency=args.concurrency,
             give_crop_name=args.give_crop_name,
+            min_interval_seconds=args.min_interval,
+            rate_limit_retries=args.rate_limit_retries,
+            rate_limit_wait_seconds=args.rate_limit_wait,
+            report_only=args.report_only,
         )
     )
 
