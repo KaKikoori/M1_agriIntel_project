@@ -115,6 +115,30 @@ npm install
 npm run dev
 ```
 
+## Evaluation
+
+`backend/evaluation/` compares `single_shot`, `pipeline` and `agent` on a labeled image set.
+
+1. Download a dataset organized as one folder per class, for example the PlantDoc test split
+   (real field photos). Optionally prepare a folder of non-plant photos to test the plant gate.
+2. Build a manifest (run from `backend/`):
+
+   ```bash
+   python -m evaluation.build_manifest --images path/to/PlantDoc-Dataset/test \
+       --non-plant path/to/non_plant_photos --per-class 10 --out data/eval/manifest.csv
+   ```
+
+3. Run all three modes (needs `GEMINI_API_KEY`; start small with `--limit`):
+
+   ```bash
+   python -m evaluation.run_eval --manifest data/eval/manifest.csv --out eval_runs/run1 --limit 20
+   ```
+
+Every answer is saved to `eval_runs/run1/results.jsonl`, so re-running the same command resumes and retries failures.
+`summary.md` reports per mode: accuracy, macro-F1, plant-gate recall, non-plant rejection rate, median latency and mean tool calls.
+A prediction counts as correct when every word of the label (or of one alias) appears in the predicted disease name;
+spot-check `results.jsonl` before quoting numbers.
+
 ## Research Notes
 
 Suggested comparison settings:
