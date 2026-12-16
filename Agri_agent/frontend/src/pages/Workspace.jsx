@@ -151,6 +151,12 @@ const Workspace = () => {
         },
       });
 
+      if (response.data?.rejected_as_non_plant) {
+        setDiagnosisResult(null);
+        alert(t('alert_not_plant'));
+        return;
+      }
+
       setDiagnosisResult({
         ...response.data,
         fallback_plant_name: plantName.trim(),
