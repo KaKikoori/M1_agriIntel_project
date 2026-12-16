@@ -149,6 +149,10 @@ npm run dev
    ```
 
 Every answer is saved to `eval_runs/run1/results.jsonl`, so re-running the same command resumes and retries failures.
+Modes are interleaved per sample and calls are paced (`--min-interval`, default 8 s). A 429 rate-limit error is retried
+after waiting; when the daily quota is used up the run stops and can be resumed later with the same command.
+Agent runs that fell back to a placeholder answer (`planner_call_failed`, `final_answer_generation_failed`) count as errors,
+and `summary.md` lists errors by type with an example message. `--report-only` rebuilds the summary without calling the API.
 `summary.md` reports per mode: accuracy, macro-F1, plant-gate recall, non-plant rejection rate, median latency and mean tool calls.
 A prediction counts as correct when every word of the label (or of one alias) appears in the predicted disease name;
 spot-check `results.jsonl` before quoting numbers.
