@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+uploads/
+tests/
+preparation_codes/
+*.png
+.DS_Store

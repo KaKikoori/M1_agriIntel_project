@@ -97,11 +97,25 @@ AGRI_KB_DIR=backend/docs/knowledge_base
 
 ## Running The Project
 
+### With Docker (recommended)
+
+```bash
+cp .env.example .env   # then fill in GEMINI_API_KEY and JWT_SECRET
+docker compose up --build
+```
+
+- Frontend: http://localhost:5173
+- Backend API docs: http://localhost:8000/docs
+- PostgreSQL with pgvector runs in the `db` service; data and uploads are kept in Docker volumes.
+
+### Without Docker
+
 ### Backend
 
 ```bash
 cd backend
-source .venv/bin/activate
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements-dev.txt
 uvicorn main:app --reload
 ```
 
